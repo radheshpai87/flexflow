@@ -40,7 +40,7 @@ from auth import (
 import groq_assistant
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("REHABAI_SECRET_KEY", os.urandom(32))
+app.secret_key = os.environ.get("FLEXFLOW_SECRET_KEY", os.urandom(32))
 _START_TIME = time.time()
 
 
@@ -103,7 +103,7 @@ def _build_trend_chart(sessions: list[dict]) -> str:
 
 _CSS = """
   /* ============================================================
-     REHABAI — FUTURISTIC AI SAAS / DARK NEON MEDICAL-TECH THEME
+     FLEXFLOW — FUTURISTIC AI SAAS / DARK NEON MEDICAL-TECH THEME
      ============================================================ */
   @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
@@ -589,7 +589,7 @@ _LOGIN_PAGE = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>RehabAI - Doctor Login</title>
+  <title>FlexFlow - Doctor Login</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
   <style>
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -665,7 +665,7 @@ _LOGIN_PAGE = """<!DOCTYPE html>
 </head>
 <body>
   <div class="card">
-    <h1>RehabAI</h1>
+    <h1>FlexFlow</h1>
     <p class="subtitle">Doctor Portal Login</p>
     {error_html}
     <form method="post">
@@ -685,7 +685,7 @@ _LANDING_PAGE = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>RehabAI &mdash; AI-Powered Rehabilitation</title>
+  <title>FlexFlow &mdash; AI-Powered Rehabilitation</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
   <style>
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -806,7 +806,7 @@ _LANDING_PAGE = """<!DOCTYPE html>
 </head>
 <body>
   <div class="brand">
-    <h1>&#129656; RehabAI</h1>
+    <h1>&#129656; FlexFlow</h1>
     <p>AI-Powered Physical Rehabilitation Tracking</p>
   </div>
 
@@ -827,7 +827,7 @@ _LANDING_PAGE = """<!DOCTYPE html>
     </div>
   </div>
 
-  <footer>&copy; 2025 RehabAI &mdash; All rights reserved</footer>
+  <footer>&copy; 2025 FlexFlow &mdash; All rights reserved</footer>
 </body>
 </html>"""
 
@@ -994,12 +994,12 @@ def _render_dashboard(sessions: list[dict], chart_b64: str,
         '<meta charset="UTF-8"/>'
         '<meta name="viewport" content="width=device-width, initial-scale=1.0"/>'
         '<meta http-equiv="refresh" content="30"/>'
-        "<title>RehabAI &#8211; Doctor Dashboard</title>"
+        "<title>FlexFlow &#8211; Doctor Dashboard</title>"
         f"<style>{_CSS}</style>"
         "</head><body>"
         "<header>"
-        "<h1>RehabAI &#8211; Doctor Dashboard</h1>"
-        f"<span>Logged in as <b>{current_user}</b>"
+        "<h1>FlexFlow &#8211; Doctor Dashboard</h1>"
+        "<span>"
         " <a href='/dashboard' class='nav-pill'>&#127968; Dashboard</a>"
         " <a href='/patients' class='nav-pill'>&#128101; Patients</a>"
         " <a href='/logout' class='nav-pill'>Log out</a></span>"
@@ -1108,8 +1108,18 @@ def _render_dashboard(sessions: list[dict], chart_b64: str,
         f'<a href="/report{report_param}" class="btn">&#11123;&nbsp; Download PDF Report</a>'
         "</div>"
 
+        '<div class="section" style="border:1px solid rgba(248,113,113,0.2);background:rgba(248,113,113,0.04);">'
+        '<h2 style="color:#F87171;">&#9888; Danger Zone</h2>'
+        '<p style="color:#8892A8;font-size:0.88rem;margin-bottom:0.8rem;">'
+        'Permanently delete all patients, prescriptions, sessions, and intake data.</p>'
+        '<form method="post" action="/doctor/clear-db" '
+        'onsubmit="return confirm(\'Are you sure? This will delete ALL data and cannot be undone.\');">'
+        '<button type="submit" class="btn" '
+        'style="background:#F87171;border:none;padding:0.55rem 1.6rem;">'
+        '&#128465; Clear Database</button></form></div>'
+
         "</div>"
-        "<footer>RehabAI &#8211; AI-Powered Home Physiotherapy Assistant</footer>"
+        "<footer>FlexFlow &#8211; AI-Powered Home Physiotherapy Assistant</footer>"
         "</body></html>"
     )
 
@@ -1203,11 +1213,11 @@ def _render_session_detail(s: dict) -> str:
     return (
         "<!DOCTYPE html><html lang='en'><head>"
         '<meta charset="UTF-8"/>'
-        f'<title>Session #{s.get("id")} &ndash; RehabAI</title>'
+        f'<title>Session #{s.get("id")} &ndash; FlexFlow</title>'
         f"<style>{_CSS}</style>"
         "</head><body>"
         "<header>"
-        "<h1>RehabAI &ndash; Session Detail</h1>"
+        "<h1>FlexFlow &ndash; Session Detail</h1>"
         "<span>"
         "<a href='/dashboard' class='nav-pill'>&#127968; Dashboard</a>"
         " <a href='/patients' class='nav-pill'>&#128101; Patients</a>"
@@ -1251,7 +1261,7 @@ def _render_session_detail(s: dict) -> str:
         f'{_score_bar(s.get("smoothness_score", 0), 20, "#FBBF24")}'
         "</div>"
         "</div>"
-        "<footer>RehabAI &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
+        "<footer>FlexFlow &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
         "</body></html>"
     )
 
@@ -1288,24 +1298,23 @@ def _render_patients_page(patients: list[dict], error: str = "") -> str:
         f"<td>{pt.get('dob') or '&mdash;'}</td>"
         f"<td>{pt.get('affected_side', '&mdash;')}</td>"
         f"<td>{_phase_badge(pt['id'])}</td>"
-        f"<td>{pt.get('notes') or '&mdash;'}</td>"
         f"<td style='white-space:nowrap;'>"
-        f"<a href='/intake/{pt['id']}' class='btn-sm' style='margin-right:4px;'>&#9998; Intake</a>"
-        f"<a href='/doctor/prescribe/{pt['id']}' class='btn-teal' style='margin-right:4px;'>&#8960; Prescribe</a>"
-        f"<a href='/doctor/patient/{pt['id']}' class='btn-sm'>&#128196; Detail</a>"
+        f"<a href='/doctor/patient/{pt['id']}' class='btn-sm' style='margin-right:4px;'>&#128196; Detail</a>"
+        f"<a href='/doctor/ai-setup/{pt['id']}' class='btn-sm' "
+        f"style='background:linear-gradient(135deg,#7B6FD6,#5A8FE8);border:none;color:#fff;'>&#129302; AI Setup</a>"
         f"</td>"
         f"<td>{_rx_count(pt['id'])}</td>"
         "</tr>"
         for pt in patients
-    ) or '<tr><td colspan="8" style="color:#5A6478;text-align:center;">No patients yet.</td></tr>'
+    ) or '<tr><td colspan="7" style="color:#5A6478;text-align:center;">No patients yet.</td></tr>'
     return (
         "<!DOCTYPE html><html lang='en'><head>"
         '<meta charset="UTF-8"/>'
-        "<title>Patients &ndash; RehabAI</title>"
+        "<title>Patients &ndash; FlexFlow</title>"
         f"<style>{_CSS}</style>"
         "</head><body>"
-        "<header><h1>RehabAI &ndash; Patient Management</h1>"
-        f"<span>Logged in as <b>{current_user}</b>"
+        "<header><h1>FlexFlow &ndash; Patient Management</h1>"
+        "<span>"
         " <a href='/dashboard' class='nav-pill'>&#127968; Dashboard</a>"
         " <a href='/logout' class='nav-pill'>Log out</a></span>"
         "</header>"
@@ -1315,27 +1324,22 @@ def _render_patients_page(patients: list[dict], error: str = "") -> str:
         '<form method="post">'
         '<div class="grid3" style="margin-bottom:0.8rem;">'
         '<div><label class="form-label">Name *</label>'
-        '<input name="name" required class="form-input"/></div>'
+        '<input name="name" required class="form-input" placeholder="John Doe"/></div>'
         '<div><label class="form-label">Date of Birth</label>'
         '<input name="dob" type="date" class="form-input"/></div>'
         '<div><label class="form-label">Affected Side</label>'
         '<select name="affected_side" class="form-input form-select">'
         '<option value="RIGHT">Right</option><option value="LEFT">Left</option>'
         '</select></div>'
-        '<div><label class="form-label">Notes</label>'
-        '<input name="notes" class="form-input"/></div>'
-        '<div><label class="form-label">4-Digit PIN <span class="form-hint">Patient login</span></label>'
-        '<input name="pin" type="password" maxlength="4" pattern="[0-9]{4}" placeholder="optional"'
-        ' class="form-input"/></div>'
         '</div>'
         '<button type="submit" class="btn-sm">Add Patient</button>'
         '</form></div>'
         '<div class="section"><h2>Patient List</h2>'
-        '<p style="font-size:0.85rem;color:#8892A8;">Click <b>&#9998; Intake</b> to fill in the medical intake form for a patient.</p>'
-        "<table><thead><tr><th>ID</th><th>Name</th><th>DOB</th><th>Side</th><th>Risk Phase</th><th>Notes</th><th>Actions</th><th>Prescriptions</th></tr></thead>"
+        '<p style="font-size:0.85rem;color:#8892A8;">Click <b>&#129302; AI Setup</b> to quickly prescribe exercises for a patient with AI.</p>'
+        "<table><thead><tr><th>ID</th><th>Name</th><th>DOB</th><th>Side</th><th>Phase</th><th>Actions</th><th>Rx</th></tr></thead>"
         f"<tbody>{rows}</tbody></table></div>"
         "</div>"
-        "<footer>RehabAI &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
+        "<footer>FlexFlow &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
         "</body></html>"
     )
 
@@ -1361,6 +1365,16 @@ def login():
         _LOGIN_PAGE.format(error_html=error_html),
         mimetype="text/html",
     )
+
+
+@app.route("/doctor/clear-db", methods=["POST"])
+@login_required
+def clear_db():
+    """Wipe all data from the database."""
+    with database.get_db() as conn:
+        for tbl in ["sessions", "prescriptions", "patient_intake", "patient_users", "patients"]:
+            conn.execute(f"DELETE FROM {tbl}")
+    return redirect(url_for("doctor_dashboard"))
 
 
 @app.route("/logout")
@@ -1406,7 +1420,7 @@ def download_report():
     return send_file(
         pdf_path,
         as_attachment=True,
-        download_name="rehabai_report.pdf",
+        download_name="flexflow_report.pdf",
         mimetype="application/pdf",
     )
 
@@ -1446,12 +1460,9 @@ def patients():
         name  = request.form.get("name", "").strip()
         dob   = request.form.get("dob", "").strip() or None
         side  = request.form.get("affected_side", "RIGHT")
-        notes = request.form.get("notes", "").strip() or None
-        pin   = request.form.get("pin", "").strip() or None
         if name:
-            database.create_patient(name=name, dob=dob, affected_side=side,
-                                    notes=notes, pin=pin)
-            return redirect(url_for("patients"))
+            pid = database.create_patient(name=name, dob=dob, affected_side=side)
+            return redirect(url_for("doctor_ai_setup", patient_id=pid))
         error = "Patient name is required."
     pts = database.list_patients()
     return Response(_render_patients_page(pts, error), mimetype="text/html")
@@ -1610,11 +1621,11 @@ def _render_intake_page(patient: dict, intake_rec: "dict|None", saved_msg: str =
         "<!DOCTYPE html><html lang='en'><head>"
         '<meta charset="UTF-8"/>'
         '<meta name="viewport" content="width=device-width, initial-scale=1.0"/>'
-        f"<title>Intake &ndash; {pname} &ndash; RehabAI</title>"
+        f"<title>Intake &ndash; {pname} &ndash; FlexFlow</title>"
         f"<style>{_CSS}</style>"
         "</head><body>"
-        "<header><h1>RehabAI &ndash; Patient Intake</h1>"
-        f"<span>Logged in as <b>{current_user}</b>"
+        "<header><h1>FlexFlow &ndash; Patient Intake</h1>"
+        "<span>"
         " <a href='/dashboard' class='nav-pill'>&#127968; Dashboard</a>"
         " <a href='/patients' class='nav-pill'>&#128101; Patients</a>"
         " <a href='/logout' class='nav-pill'>Log out</a></span>"
@@ -1708,7 +1719,7 @@ def _render_intake_page(patient: dict, intake_rec: "dict|None", saved_msg: str =
 
         '<button type="submit" class="btn" style="margin-top:0.8rem;">&#128190;&nbsp; Save Intake</button>'
         '</form></div></div>'
-        "<footer>RehabAI &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
+        "<footer>FlexFlow &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
         "</body></html>"
     )
 
@@ -1753,8 +1764,8 @@ def _get_all_patients() -> list[dict]:
 
 def _doc_header(current_user: str) -> str:
     return (
-        "<header><h1>RehabAI &ndash; Doctor Portal</h1>"
-        f"<span>Logged in as <b>{current_user}</b>"
+        "<header><h1>FlexFlow &ndash; Doctor Portal</h1>"
+        "<span>"
         " <a href='/dashboard' class='nav-pill'>&#127968; Dashboard</a>"
         " <a href='/patients' class='nav-pill'>&#128101; Patients</a>"
         " <a href='/logout' class='nav-pill'>Log&nbsp;out</a></span>"
@@ -1860,12 +1871,12 @@ def doctor_patient_detail(patient_id: int):
     return (
         "<!DOCTYPE html><html lang='en'><head>"
         '<meta charset="UTF-8"/>'
-        f"<title>{pt['name']} &ndash; RehabAI</title>"
+        f"<title>{pt['name']} &ndash; FlexFlow</title>"
         f"<style>{_CSS}</style>"
         "</head><body>"
         + _doc_header(current_user)
         + body
-        + "<footer>RehabAI &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
+        + "<footer>FlexFlow &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
         + "</body></html>"
     )
 
@@ -1981,57 +1992,35 @@ def doctor_ai_setup(patient_id: int):
         f"<option value='{j}'>{j.title()}</option>"
         for j in ["knee", "elbow", "neck"]
     )
-    phase_opts = "".join(
-        f"<option value='{p}' {'selected' if p == 'RECOVERY' else ''}>"
-        f"{intake_module.PHASE_META.get(p, {}).get('emoji', '')} {intake_module.PHASE_META.get(p, {}).get('label', p)}</option>"
-        for p in ["ACUTE", "SUB_ACUTE", "RECOVERY", "NON_SURGICAL"]
-    )
-    surgery_opts = "".join(
-        f"<option value='{s}'>{s}</option>" for s in intake_module.SURGERY_TYPES
-    )
-    issue_opts = "".join(
-        f"<option value='{i}'>{i}</option>" for i in intake_module.CURRENT_ISSUES
-    )
 
     body = (
         f"<div class='container'><div class='section'>"
         f"<h2>&#129302; AI Quick Setup for {pt['name']}</h2>"
-        f"<p style='color:#8892A8;font-size:0.88rem;margin-bottom:1rem;'>Select the joint and phase below. "
-        f"AI will auto-fill the intake form, create a prescription, and set up the patient login.</p>"
+        f"<p style='color:#8892A8;font-size:0.88rem;margin-bottom:1rem;'>"
+        f"Pick the joint &mdash; AI does the rest.</p>"
         + result_html
-        + "<form method='post'><div class='grid3' style='margin-bottom:0.8rem;'>"
-        + f"<div><label class='form-label'>Joint *</label>"
+        + "<form method='post'><div style='display:flex;gap:1rem;flex-wrap:wrap;align-items:end;'>"
+        + f"<div style='flex:1;min-width:140px;'><label class='form-label'>Joint</label>"
           f"<select name='joint' class='form-input form-select'>{joint_opts}</select></div>"
-        + f"<div><label class='form-label'>Recovery Phase *</label>"
-          f"<select name='phase' class='form-input form-select'>{phase_opts}</select></div>"
-        + f"<div><label class='form-label'>Pain Level (0-10)</label>"
-          f"<input name='pain_score' type='number' value='4' min='0' max='10' class='form-input'/></div>"
-        + f"<div><label class='form-label'>Current Issue</label>"
-          f"<select name='current_issue' class='form-input form-select'>{issue_opts}</select></div>"
-        + f"<div><label class='form-label'>Surgery Type</label>"
-          f"<select name='surgery_type' class='form-input form-select'><option value=''>None / N/A</option>"
-          f"{surgery_opts}</select></div>"
-        + f"<div><label class='form-label'>Patient Login PIN *</label>"
+        + f"<div style='flex:1;min-width:140px;'><label class='form-label'>PIN <span class='form-hint'>patient login</span></label>"
           f"<input name='pin' type='text' value='1234' class='form-input' "
           f"placeholder='e.g. 1234' required/></div>"
-        + "</div>"
-        + "<div style='margin-top:0.8rem;'>"
+        + "<div>"
           "<button type='submit' class='btn' "
           "style='background:linear-gradient(135deg,#7B6FD6,#5A8FE8);border:none;padding:0.7rem 2rem;font-size:1rem;'>"
-          "&#129302; Run AI Setup</button> "
-          f"<a href='/doctor/patient/{patient_id}' class='btn-sm'>&#8592; Back</a>"
-        + "</div></form></div></div>"
+          "&#129302; Run AI Setup</button>"
+        + "</div></div></form></div></div>"
     )
 
     return (
         "<!DOCTYPE html><html lang='en'><head>"
         '<meta charset="UTF-8"/>'
-        f"<title>AI Setup &ndash; {pt['name']} &ndash; RehabAI</title>"
+        f"<title>AI Setup &ndash; {pt['name']} &ndash; FlexFlow</title>"
         f"<style>{_CSS}</style>"
         "</head><body>"
         + _doc_header(current_user)
         + body
-        + "<footer>RehabAI &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
+        + "<footer>FlexFlow &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
         + "</body></html>"
     )
 
@@ -2158,12 +2147,12 @@ function loadAIDraft(pid){{
     return (
         "<!DOCTYPE html><html lang='en'><head>"
         '<meta charset="UTF-8"/>'
-        f"<title>Prescribe &ndash; RehabAI</title>"
+        f"<title>Prescribe &ndash; FlexFlow</title>"
         f"<style>{_CSS}</style>"
         "</head><body>"
         + _doc_header(current_user)
         + body
-        + "<footer>RehabAI &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
+        + "<footer>FlexFlow &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
         + script
         + "</body></html>"
     )
@@ -2227,12 +2216,12 @@ def doctor_create_patient_login(patient_id: int):
     return (
         "<!DOCTYPE html><html lang='en'><head>"
         '<meta charset="UTF-8"/>'
-        f"<title>Patient Login &ndash; RehabAI</title>"
+        f"<title>Patient Login &ndash; FlexFlow</title>"
         f"<style>{_CSS}</style>"
         "</head><body>"
         + _doc_header(current_user)
         + body
-        + "<footer>RehabAI &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
+        + "<footer>FlexFlow &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
         + "</body></html>"
     )
 
@@ -2268,7 +2257,7 @@ def api_ai_suggest(patient_id: int):
 
 def _patient_header(patient_name: str, extra_links: str = "") -> str:
     return (
-        "<header><h1>RehabAI &ndash; My Rehab Portal</h1>"
+        "<header><h1>FlexFlow &ndash; My Rehab Portal</h1>"
         f"<span>Hello, <b>{patient_name}</b>"
         " <a href='/patient/' class='nav-pill'>&#127968; Home</a>"
         " <a href='/patient/history' class='nav-pill'>&#128202; History</a>"
@@ -2293,7 +2282,7 @@ def patient_login():
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Patient Login &ndash; RehabAI</title>
+<title>Patient Login &ndash; FlexFlow</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
   *{{box-sizing:border-box;margin:0;padding:0;}}
@@ -2359,7 +2348,7 @@ def patient_login():
   .back-link:hover{{color:#34D399;}}
 </style></head><body>
 <div class="card">
-  <h1>&#127973; RehabAI</h1>
+  <h1>&#127973; FlexFlow</h1>
   <p class="subtitle">Patient Portal Login</p>
   {error_html}
   <form method="post">
@@ -2427,12 +2416,12 @@ def patient_home():
     return (
         "<!DOCTYPE html><html lang='en'><head>"
         '<meta charset="UTF-8"/>'
-        "<title>My Rehab &ndash; RehabAI</title>"
+        "<title>My Rehab &ndash; FlexFlow</title>"
         f"<style>{_CSS}</style>"
         "</head><body class='portal-patient'>"
         + _patient_header(patient_name)
         + body
-        + "<footer>RehabAI &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
+        + "<footer>FlexFlow &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
         + "</body></html>"
     )
 
@@ -2494,7 +2483,7 @@ def patient_exercise(rx_id: int):
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>{exercise_type} &ndash; RehabAI</title>
+<title>{exercise_type} &ndash; FlexFlow</title>
 <style>
 {_CSS}
 
@@ -2723,7 +2712,7 @@ def patient_exercise(rx_id: int):
 
 </div></div>
 
-<footer>RehabAI &ndash; AI-Powered Home Physiotherapy Assistant</footer>
+<footer>FlexFlow &ndash; AI-Powered Home Physiotherapy Assistant</footer>
 
 <!-- MediaPipe Pose from CDN (WASM, runs entirely in-browser) -->
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3/camera_utils.js" crossorigin="anonymous"></script>
@@ -2794,6 +2783,15 @@ function angleZone(a) {{
 
 function getFeedback(angle, speed) {{
   if (speed > 60) return ['Slow Down', 'fb-warn'];
+  if (IS_NECK) {{
+    if (state === S_FLEXED || (state === S_FLEXING && angle < FLEX + 5))
+      return ['Good Tilt!', 'fb-good'];
+    if (state === S_EXTENDING && angle < EXT - 5)
+      return ['Return to Neutral', 'fb-info'];
+    if (state === S_FLEXING && angle > FLEX + 10)
+      return ['Tilt More', 'fb-info'];
+    return ['Keep Going', 'fb-info'];
+  }}
   if (state === S_FLEXED || (state === S_FLEXING && angle < FLEX + 10))
     return ['Good Form!', 'fb-good'];
   if (state === S_EXTENDING && angle < EXT - 10)
@@ -2804,11 +2802,18 @@ function getFeedback(angle, speed) {{
 }}
 
 function computeScore() {{
-  // Flexion sub-score (max 30)
+  // Flexion sub-score (max 30) — adjust thresholds for neck
   var fScore = 0;
-  if (bestAngle <= 60) fScore = 30;
-  else if (bestAngle <= 90)  fScore = 20;
-  else if (bestAngle <= 120) fScore = 10;
+  if (IS_NECK) {{
+    var drop = EXT - bestAngle;  // how many degrees from neutral
+    if (drop >= 30) fScore = 30;
+    else if (drop >= 20) fScore = 20;
+    else if (drop >= 10) fScore = 10;
+  }} else {{
+    if (bestAngle <= 60) fScore = 30;
+    else if (bestAngle <= 90)  fScore = 20;
+    else if (bestAngle <= 120) fScore = 10;
+  }}
 
   // Consistency sub-score (max 20)
   var cScore = 20;
@@ -2992,10 +2997,12 @@ var JOINT_MAP = {{
     RIGHT: {{ a: 12, b: 14, c: 16, vis: [12,14,16] }}
   }},
   neck: {{
-    LEFT:  {{ a: 7, b: 11, c: 23, vis: [7,11,23] }},
-    RIGHT: {{ a: 8, b: 12, c: 24, vis: [8,12,24] }}
+    // Special — uses midpoints; handled separately in onPoseResults
+    LEFT:  {{ a: 0, b: 11, c: 23, vis: [0,11,12,23,24] }},
+    RIGHT: {{ a: 0, b: 12, c: 24, vis: [0,11,12,23,24] }}
   }}
 }};
+var IS_NECK = (RX.joint === 'neck');
 var JM = JOINT_MAP[RX.joint] || JOINT_MAP['knee'];
 
 function onPoseResults(results) {{
@@ -3027,9 +3034,21 @@ function onPoseResults(results) {{
   var rightVis = rightJ.vis.reduce(function(s,i){{ return s + lm[i].visibility; }}, 0) / rightJ.vis.length;
   var side = rightVis >= leftVis ? rightJ : leftJ;
 
-  var ptA = lm[side.a];
-  var ptB = lm[side.b];
-  var ptC = lm[side.c];
+  var ptA, ptB, ptC;
+  if (IS_NECK) {{
+    // Neck: A=nose(0), B=midpoint(shoulders), C=midpoint(hips)
+    var nose = lm[0];
+    var lSh = lm[11], rSh = lm[12];
+    var lHip = lm[23], rHip = lm[24];
+    if (nose.visibility < 0.4 || lSh.visibility < 0.3 || rSh.visibility < 0.3) return;
+    ptA = nose;
+    ptB = {{ x: (lSh.x+rSh.x)/2, y: (lSh.y+rSh.y)/2, visibility: (lSh.visibility+rSh.visibility)/2 }};
+    ptC = {{ x: (lHip.x+rHip.x)/2, y: (lHip.y+rHip.y)/2, visibility: (lHip.visibility+rHip.visibility)/2 }};
+  }} else {{
+    ptA = lm[side.a];
+    ptB = lm[side.b];
+    ptC = lm[side.c];
+  }}
 
   // Check visibility threshold
   if (ptA.visibility < 0.4 || ptB.visibility < 0.4 || ptC.visibility < 0.4) return;
@@ -3273,12 +3292,12 @@ def patient_history():
     return (
         "<!DOCTYPE html><html lang='en'><head>"
         '<meta charset="UTF-8"/>'
-        "<title>History &ndash; RehabAI</title>"
+        "<title>History &ndash; FlexFlow</title>"
         f"<style>{_CSS}</style>"
         "</head><body class='portal-patient'>"
         + _patient_header(patient_name)
         + body
-        + "<footer>RehabAI &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
+        + "<footer>FlexFlow &ndash; AI-Powered Home Physiotherapy Assistant</footer>"
         + "</body></html>"
     )
 

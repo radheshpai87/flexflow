@@ -104,15 +104,21 @@ _LIMITS: dict[tuple, tuple] = {
     ("RECOVERY",     "elbow"): ( 85,  65,  45),
     ("NON_SURGICAL", "elbow"): ( 75,  55,  35),
 
-    # Neck (cervical flexion) — angle at ear-shoulder-hip
-    # Higher angle = neutral, lower = flexed forward
-    ("ACUTE",        "neck"): (150, 135, 125),
-    ("SUB_ACUTE",    "neck"): (140, 120, 110),
-    ("RECOVERY",     "neck"): (130, 115, 100),
-    ("NON_SURGICAL", "neck"): (125, 110,  95),
+    # Neck (cervical flexion) — nose→shoulder_mid→hip_mid angle
+    # Neutral ≈ 160-170°, flexed forward ≈ 120-140°
+    ("ACUTE",        "neck"): (150, 140, 130),
+    ("SUB_ACUTE",    "neck"): (145, 135, 120),
+    ("RECOVERY",     "neck"): (140, 125, 110),
+    ("NON_SURGICAL", "neck"): (135, 120, 105),
 }
 
-EXTEND_THR = 160.0   # extension threshold is the same across all phases
+# Extension thresholds per joint — angle above which we consider "extended"
+_EXTEND_THR = {
+    "knee":  160.0,
+    "elbow": 160.0,
+    "neck":  158.0,   # nose-shoulderMid-hipMid is ~160-170 neutral
+}
+EXTEND_THR = 160.0   # default fallback
 
 
 def get_safe_limits(phase: str, joint: str) -> dict:
@@ -128,11 +134,12 @@ def get_safe_limits(phase: str, joint: str) -> dict:
         (phase, joint.lower()),
         (80, 55, 35),   # safe fallback
     )
+    ext = _EXTEND_THR.get(joint.lower(), EXTEND_THR)
     return {
         "rep_target":  float(rep_target),
         "warn_angle":  float(warn_angle),
         "stop_angle":  float(stop_angle),
-        "extend_thr":  EXTEND_THR,
+        "extend_thr":  float(ext),
         "phase":       phase,
     }
 
