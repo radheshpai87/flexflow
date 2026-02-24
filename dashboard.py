@@ -2396,7 +2396,8 @@ def patient_home():
         rx_cards = "<p style='color:#5A6478;'>No active prescriptions. Ask your doctor to set one up.</p>"
 
     sess_rows = "".join(
-        f"<tr><td>{s.get('started_at','—')}</td><td>{s.get('joint','—')}</td>"
+        f"<tr><td>{s.get('date','—')[:10]}</td>"
+        f"<td>{(s.get('exercise_type','—').split('_')[0]).title()}</td>"
         f"<td>{s.get('total_reps',0)}</td></tr>"
         for s in sessions
     ) or '<tr><td colspan="3" style="color:#5A6478;text-align:center;">No sessions yet. Let\'s get started!</td></tr>'
@@ -2681,6 +2682,7 @@ def patient_exercise(rx_id: int):
 
       <div class="btn-row">
         <button class="btn-start-cam" id="btnStart" onclick="startCamera()">&#9654; Start Camera</button>
+        <button class="btn-start-cam" id="btnAudio" onclick="toggleAudio()" style="position:absolute;top:10px;right:10px;font-size:0.75rem;padding:0.3rem 0.7rem;background:rgba(26,188,156,0.2);border:1px solid rgba(26,188,156,0.4);z-index:5;">&#128266; Audio ON</button>
         <button class="btn-stop-cam" id="btnStop" onclick="stopCamera()" style="display:none;">&#9632; Stop</button>
         <button class="btn-finish" id="btnFinish" onclick="finishSession()" style="display:none;">&#10004; Finish Session</button>
       </div>
@@ -2758,6 +2760,52 @@ var poseModel   = null;
 var liveInterval = null;
 var restTimerID  = null;
 var angleBuffer  = [];  // smoothing buffer
+var SMOOTH_WINDOW = 5;
+
+/* ================================================================
+   AUDIO FEEDBACK (beep + voice)
+   ================================================================ */
+var audioEnabled = true;
+var audioCtx = null;
+function getAudioCtx() {{
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}}
+function playBeep(freq, duration) {{
+  if (!audioEnabled) return;
+  try {{
+    var ctx = getAudioCtx();
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = freq || 880;
+    gain.gain.value = 0.3;
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (duration || 0.15));
+    osc.stop(ctx.currentTime + (duration || 0.15));
+  }} catch(e) {{ /* ignore audio errors */ }}
+}}
+function playRepBeep()   {{ playBeep(880, 0.12); }}
+function playSetBeep()   {{ playBeep(660, 0.15); setTimeout(function(){{ playBeep(880, 0.2); }}, 180); }}
+function playFinishBeep() {{ playBeep(523, 0.15); setTimeout(function(){{ playBeep(659, 0.15); }}, 200); setTimeout(function(){{ playBeep(880, 0.25); }}, 400); }}
+
+function speak(text) {{
+  if (!audioEnabled) return;
+  if (!window.speechSynthesis) return;
+  var utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 1.1;
+  utter.pitch = 1.0;
+  utter.volume = 0.9;
+  window.speechSynthesis.speak(utter);
+}}
+
+function toggleAudio() {{
+  audioEnabled = !audioEnabled;
+  var btn = document.getElementById('btnAudio');
+  btn.innerHTML = audioEnabled ? '&#128266; Audio ON' : '&#128263; Audio OFF';
+  btn.style.opacity = audioEnabled ? '1' : '0.5';
+}}
 var SMOOTH_WINDOW = 5;  // average last N frames
 
 /* ================================================================
@@ -2896,10 +2944,17 @@ function updateStateMachine(angle) {{
         repStartT = null;
         flexReached = false;
 
+        // Audio feedback for rep
+        playRepBeep();
+        if (reps % 5 === 0) speak(reps + ' reps');
+        else if (reps <= 3) speak('' + reps);
+
         // Check set completion
         if (reps >= REPS_PER_SET && setNumber < TARGET_SETS) {{
           reps = 0;
           setNumber++;
+          playSetBeep();
+          speak('Set complete. Take a rest.');
           startRest();
         }}
       }}
@@ -2950,6 +3005,8 @@ function startRest() {{
       clearInterval(restTimerID);
       restTimerID = null;
       overlay.classList.remove('show');
+      playRepBeep();
+      speak('Rest over. Begin next set.');
     }}
   }}, 1000);
 }}
@@ -3192,6 +3249,8 @@ function sendLiveState() {{
 function finishSession() {{
   running = false;
   stopCamera();
+  playFinishBeep();
+  speak('Great job! Session complete. ' + totalReps + ' reps total.');
 
   var scores = computeScore();
   var metrics = {{
